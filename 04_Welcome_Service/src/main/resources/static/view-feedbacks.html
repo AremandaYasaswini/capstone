@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Feedbacks</title>
+</head>
+<body>
+    <h2>All Feedbacks</h2>
+    <ul id="feedbackList"></ul>
+
+    <br>
+    <a href="feedback.html">Go Back to Feedback Form</a>
+
+    <script>
+        function loadFeedbacks() {
+            fetch("http://localhost:9091/feedback/all")
+                .then(response => response.json())
+                .then(data => {
+                    const feedbackList = document.getElementById("feedbackList");
+                    feedbackList.innerHTML = "";
+
+                    data.forEach(feedback => {
+                        const li = document.createElement("li");
+                        li.innerHTML = `
+                            <strong>Name:</strong> ${feedback.name}<br>
+                            <strong>Message:</strong> ${feedback.message}<br>
+                            <button onclick="deleteFeedback('${feedback.name}')">Delete</button>
+                            <hr>
+                        `;
+                        feedbackList.appendChild(li);
+                    });
+                })
+                .catch(error => {
+                    document.getElementById("feedbackList").innerText = "Failed to load feedbacks.";
+                    console.error(error);
+                });
+        }
+
+        function deleteFeedback(name) {
+            fetch(`http://localhost:9091/feedback/delete?name=${encodeURIComponent(name)}`, {
+                method: "DELETE"
+            })
+            .then(response => response.text())
+            .then(msg => {
+                alert(msg);
+                loadFeedbacks(); // Refresh the list after deletion
+            })
+            .catch(error => {
+                alert("Error deleting feedback.");
+                console.error(error);
+            });
+        }
+
+        // Load feedbacks on page load
+        loadFeedbacks();
+    </script>
+</body>
+</html>
